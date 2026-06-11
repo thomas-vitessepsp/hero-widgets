@@ -9,14 +9,11 @@
   --------------------------------------------
   Drop this file on GitHub Pages and embed it over your Webflow hero in an
   <iframe>. There is no background — only the widgets. The stack is anchored to
-  the BOTTOM-CENTRE of the frame, so cards rise up out of the bottom edge
-  (position the iframe so its bottom edge sits on the tablet).
+  the BOTTOM of the frame, so cards rise up out of the bottom edge (position the
+  iframe so its bottom edge sits on the tablet).
 
-  Control it with URL parameters on the iframe src:
-    ?cardWidth=380   width of each card in px              (default 380)
-    ?speed=2000      a new card every N milliseconds       (default 2000)
-  e.g.  index.html?cardWidth=420&speed=1800
-  Visible cards are fixed at 3.
+  Cards fill 100% of the frame width — control their width by sizing the iframe.
+  Exactly three cards are shown; a new one every 2 seconds.
 -->
 <style>
   :root {
@@ -38,18 +35,15 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* The conveyor, pinned to the bottom-centre of the frame. */
+  /* The conveyor, pinned to the bottom of the frame and exactly 3 cards tall.
+     overflow:hidden gives crisp top/bottom edges — no faded partial cards. */
   #stack {
     position: absolute;
-    left: 50%;
+    left: 0;
     bottom: 0;
-    transform: translateX(-50%);
-    width: 380px;                   /* overwritten by ?cardWidth */
-    max-width: 100%;
-    height: 304px;                  /* room for 3 cards + fade + entrance */
-    /* fade in at the very bottom (emerging from the tablet) and out at the top */
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, #000 8%, #000 66%, transparent 99%);
-            mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, #000 8%, #000 66%, transparent 99%);
+    width: 100%;                    /* cards fill the frame width */
+    height: 184px;                  /* exactly 3 cards (2*slot + card height) */
+    overflow: hidden;
   }
 
   /* outer slot: owns the vertical LIFT as the stack advances */
@@ -140,20 +134,11 @@
 (function () {
   "use strict";
 
-  var params   = new URLSearchParams(location.search);
-  var CARD_W   = clampInt(params.get("cardWidth"), 380, 200, 900);
-  var INTERVAL = clampInt(params.get("speed"),    2000, 600, 8000);
-  var VISIBLE  = 3;                 // fixed per spec
+  var INTERVAL = 2000;             // a new card every 2 seconds
+  var VISIBLE  = 3;                 // exactly three cards visible
   var SLOT     = 66;                // card height (52) + gap (14)
 
-  function clampInt(v, def, lo, hi) {
-    var n = parseInt(v, 10);
-    if (isNaN(n)) return def;
-    return Math.max(lo, Math.min(hi, n));
-  }
-
   var stack = document.getElementById("stack");
-  stack.style.width = CARD_W + "px";
 
   /* ---- duotone brand icons (purple + light-orange) ---- */
   var ICONS = {
